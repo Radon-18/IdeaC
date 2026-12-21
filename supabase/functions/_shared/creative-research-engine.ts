@@ -13,6 +13,9 @@ export function researchQueries(plan:ResearchPlan,depth:'light'|'deep'){
  return [...new Set(queries)].map(q=>[...q].slice(0,128).join('')).slice(0,budgets[depth].web);
 }
 export function creativeError(error:unknown){const message=error instanceof Error?error.message:'';
+ if(/共享免费额度已用完/.test(message))return 'Cloudflare 今日共享免费额度已用完，北京时间 08:00 恢复。';
+ if(/Daily AI budget exceeded|今日公共 AI 次数/.test(message))return '今日 AI 次数已用完，北京时间 00:00 恢复。';
+ if(/公共 AI 暂时繁忙/.test(message))return '公共 AI 暂时繁忙，请稍后重试。';
  if(/未配置/.test(message))return '本账号的研究服务尚未就绪，未调用其他账号的服务。';
  if(/402|余额不足/.test(message))return 'AI 或搜索余额不足，请补充余额后重试。';
  if(/Daily|budget|上限|额度/.test(message))return '本次任务已停止以避免重复请求，可重新研究。';

@@ -3,6 +3,7 @@ import {aiConfiguration,dedupeSources,type Env,type Fetcher} from './providers.t
 import {isPublicSource} from './public-products-contract.ts';
 import type {Source} from './domain.ts';
 export function publicSearchProvider(env:Env):'tavily'|'deepseek'|null{
+ if(env.AI_SCOPE==='personal')return null;
  if(env.TAVILY_API_KEY?.trim())return 'tavily';
  const config=aiConfiguration(env);if(config.provider!=='deepseek'||!config.key)return null;
  try{const url=new URL(config.baseUrl);return url.origin==='https://api.deepseek.com'&&!url.username&&!url.password?'deepseek':null;}catch{return null;}

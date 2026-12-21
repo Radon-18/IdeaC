@@ -6,7 +6,7 @@ import { parseRecord,payloadSchemas,SETTINGS_ID,type Kind,type Payloads,type Rec
 import type { ResearchStore } from './service.ts';
 import { dayInShanghai } from './jobs.ts';
 export class SupabaseStore implements ResearchStore{
- constructor(private client:SupabaseClient,readonly owner:string){}
+ constructor(private client:SupabaseClient,readonly owner:string,private scope?:string,private revision?:string){}
  async list(){const result:RecordEnvelope[]=[];let last='';for(;;){let query=this.client.from('records').select('*').eq('owner_id',this.owner).order('id').limit(500);if(last)query=query.gt('id',last);const {data,error}=await query;if(error)throw new Error('读取云端记录失败');for(const r of data)result.push(parseRecord({id:r.id,kind:r.kind,payload:r.payload,version:r.version,deleted:r.deleted,createdAt:r.created_at,updatedAt:r.updated_at}));if(data.length<500)break;last=data[data.length-1].id;}return result;}
  async settingsForSearch(){
   const {data,error}=await this.client.from('records').select('payload').eq('owner_id',this.owner)
@@ -43,6 +43,16 @@ export class SupabaseStore implements ResearchStore{
   return parseRecord(data.record);
  }
  async researchSlot(legacyLimit:number){
+  if(this.scope==='personal'){
+   const {data,error}=await this.client.rpc('reserve_chat_key',{p_owner:this.owner,p_revision:this.revision});
+   if(error)throw new Error('个人 AI 用量检查失败，请稍后重试。');
+   if(!data)throw new Error('个人 AI 密钥已变更或今日 10 次已用完，北京时间 00:00 恢复。');
+   return;
+  }
+  if(this.scope==='community'){
+   if(!await this.reserve(Math.min(legacyLimit,10)))throw new Error('今日公共 AI 次数已用完，北京时间 00:00 恢复。');
+   return;
+  }
   const {data,error}=await this.client.rpc('research_slot',{p_owner:this.owner});
   // An older project has reserve_call but no research_slot. Permission errors,
   // temporary failures and real throttles must never take this compatibility path.

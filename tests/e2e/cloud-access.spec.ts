@@ -18,6 +18,49 @@ async function mockCloud(page:Page){
  });return ()=>writes;
 }
 async function settings(page:Page){await page.getByRole('button',{name:'更多功能'}).click();await page.getByRole('button',{name:'设置',exact:true}).click();const section=page.getByLabel('账号与同步',{exact:true});if(!await section.evaluate(el=>(el.parentElement as HTMLDetailsElement).open))await section.click();}
+test('community quota, pool exhaustion and opt-in chat key stay separate',async({page})=>{
+ await mockCloud(page);
+ let linked=false,empty=false;
+ const credential='sk-'+'x'.repeat(42),changes:string[]=[];
+ await page.route('**/functions/v1/api',route=>{
+  const body=route.request().postDataJSON();
+  if(body.action==='ai-key'){
+   expect(body).toEqual({action:'ai-key',key:credential,provider:'deepseek',consent:true});
+   changes.push('set');linked=true;
+  }
+  if(body.action==='ai-key-remove'){changes.push('remove');linked=false;}
+  return route.fulfill({json:body.action!=='status'?{ok:true}:{community:true,ai:true,quota:{
+   remaining:empty?0:7,limit:10,used:empty?10:3,poolEmpty:empty,personalProvider:linked?'deepseek':null,personalUsed:0,personalLimit:10,
+   resetAt:new Date(Date.now()+3600000).toISOString(),poolResetAt:new Date(Date.now()+7200000).toISOString()
+  }}});
+ });
+ await page.goto('/');await settings(page);
+ await page.getByRole('button',{name:'密码登录',exact:true}).click();
+ await page.getByLabel('邮箱',{exact:true}).fill(user.email);
+ await page.getByLabel('密码',{exact:true}).fill('fixture-only-long-password');
+ await page.getByRole('button',{name:'登录',exact:true}).click();
+ await expect(page.getByRole('button',{name:'同步状态：云端已确认'})).toBeVisible();
+ await settings(page);
+ const group=page.getByLabel('AI 与偏好',{exact:true});
+ if(!await group.evaluate(el=>(el.parentElement as HTMLDetailsElement).open))await group.click();
+ const panel=page.getByRole('region',{name:'公共 AI 服务'});
+ await expect(panel).toContainText('7 / 10');
+ empty=true;await panel.getByRole('button',{name:'刷新次数'}).click();
+ await expect(panel).toContainText('00:00');await expect(panel).toContainText('08:00');
+ await expect(panel).toContainText('共享额度已用完');
+ await panel.getByText('使用自己的 AI 密钥',{exact:true}).click();
+ await panel.getByLabel('API 密钥',{exact:true}).fill(credential);
+ const save=panel.getByRole('button',{name:'验证并启用'});
+ await expect(save).toBeDisabled();
+ await panel.getByRole('checkbox').check();await save.click();
+ await expect(panel).toContainText('个人对话已启用');
+ expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain(credential);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await panel.getByRole('button',{name:'移除密钥',exact:true}).click();
+ await panel.getByRole('button',{name:'确认移除',exact:true}).click();
+ await expect(panel).not.toContainText('个人对话已启用');
+ expect(changes).toEqual(['set','remove']);
+});
 test('OTP login cannot export or upload a previous guest workspace from a signed-in account',async({page})=>{
  const writes=await mockCloud(page);await page.goto('/');
  await page.getByLabel('快速记录').fill('留在本机的草稿');await page.getByRole('button',{name:'收下这个想法'}).click();await expect(page.getByRole('dialog',{name:'想法详情'})).toBeVisible();await page.getByRole('button',{name:'关闭详情',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0);

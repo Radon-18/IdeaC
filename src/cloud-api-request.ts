@@ -4,7 +4,7 @@ export async function requestCloudApi(config:Config,action:string,payload:Record
  const requestBody=JSON.stringify({...payload,action,...(action==='chat'&&!payload.requestId?{requestId:crypto.randomUUID()}:{})});
  const brief=action.startsWith('brief-'),creative=action.startsWith('creative-');
  async function send(session:Session){
-  try{return await request(`${config.url}/functions/v1/${brief?'briefs':creative?'creative-research':'api'}`,{method:'POST',headers:{Authorization:`Bearer ${session.access_token}`,'Content-Type':'application/json',apikey:config.key},body:requestBody,signal:AbortSignal.timeout(action==='brief-status'||creative?15000:120000)});}
+  try{return await request(`${config.url}/functions/v1/${brief?'briefs':creative?'creative-research':'api'}`,{method:'POST',headers:{Authorization:`Bearer ${session.access_token}`,'Content-Type':'application/json',apikey:config.key},body:requestBody,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(action==='brief-status'||creative?15000:120000)});}
   catch(error){if(error instanceof Error&&['TimeoutError','AbortError'].includes(error.name))throw new Error(brief?'通知连接检查超时，请检查网络后重试。':'AI 响应超时，请稍后重试。图片和文字仍保留在本机。');throw new Error(brief?'暂时无法连接通知服务，请检查网络后重试。':'暂时无法连接 AI 服务，请检查网络后重试。图片和文字仍保留在本机。');}
  }
  let response=await send(config.session);

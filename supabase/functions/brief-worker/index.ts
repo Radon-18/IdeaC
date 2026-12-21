@@ -1,6 +1,6 @@
 import {aiEnvironment} from '../_shared/providers.ts';
 import {createClient} from '@supabase/supabase-js';
-import {AIProvider} from '../_shared/providers.ts';
+import {accountProvider,readMeter,sharedPause} from '../_shared/account-ai.ts';
 import {ResearchService} from '../_shared/service.ts';
 import {SupabaseStore} from '../_shared/store.ts';
 import {BriefStore,type BriefDevice} from '../_shared/brief-store.ts';
@@ -23,7 +23,10 @@ Deno.serve(async req=>{
     const result=await runBriefOwner({
      settings:()=>store.settings(owner),latest:()=>store.latest(owner,day),
      claim:async()=>{const r=await admin.rpc('claim_brief_day',{p_owner:owner,p_day:day});if(r.error)throw new Error('Lease unavailable');return r.data;},
-     generate:()=>new ResearchService(new SupabaseStore(admin,owner),new AIProvider(scoped),scoped).brief(day),
+     generate:async()=>{
+      if(scoped.AI_SCOPE==='community'&&(await readMeter(admin,owner)).poolEmpty)throw new Error(sharedPause);
+      return new ResearchService(new SupabaseStore(admin,owner,scoped.AI_SCOPE),accountProvider(admin,scoped),scoped).brief(day);
+     },
      finish:async(lease,error)=>{const r=await admin.rpc('finish_brief_day',{p_owner:owner,p_day:day,p_lease:lease,p_error:error});if(r.error||!r.data)throw new Error('Lease completion failed');},
      devices:async()=>{const r=await admin.from('brief_devices').select('*').eq('owner_id',owner).eq('kind','web').eq('enabled',true).gt('expires_at',now.toISOString()).lte('next_attempt_at',now.toISOString()).or(`last_day.is.null,last_day.neq.${day}`).limit(12);if(r.error)throw new Error('Devices unavailable');return r.data as BriefDevice[];},
      claimDelivery:async(id)=>{const r=await admin.rpc('claim_brief_delivery',{p_id:id,p_day:day});if(r.error)throw new Error('Delivery unavailable');return r.data as BriefDevice|null;},

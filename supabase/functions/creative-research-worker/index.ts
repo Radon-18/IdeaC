@@ -1,7 +1,7 @@
 import {runMarket} from '../_shared/market-worker.ts';
 import {aiEnvironment} from '../_shared/providers.ts';
 import {createClient} from '@supabase/supabase-js';
-import {AIProvider} from '../_shared/providers.ts';
+import {accountProvider,readMeter,sharedPause,publicCap} from '../_shared/account-ai.ts';
 import {advanceResearch} from '../_shared/creative-research-engine.ts';
 import {CreativeStore} from '../_shared/creative-research-store.ts';
 const env=Deno.env.toObject();
@@ -15,7 +15,10 @@ Deno.serve(async req=>{
   const job=await store.claim();if(!job)return Response.json({processed:0});
   // One durable checkpoint per invocation. Never run the legacy market-monitor worker.
   const scoped=aiEnvironment(env,job.owner_id);
-  await advanceResearch(job,store.ledger(job),new AIProvider(scoped),scoped);
+  const community=scoped.AI_SCOPE==='community';
+  const ledger=(community?new CreativeStore(admin,publicCap):store).ledger(job);
+  if(community&&(await readMeter(admin,job.owner_id)).poolEmpty)await ledger.fail(sharedPause);
+  else await advanceResearch(job,ledger,accountProvider(admin,scoped),scoped);
   return Response.json({processed:1});
  }catch{console.error(JSON.stringify({event:'creative_worker_failed'}));return Response.json({error:'Research queue unavailable'},{status:503});}
 });

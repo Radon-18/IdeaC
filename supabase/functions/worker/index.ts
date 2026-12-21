@@ -1,6 +1,6 @@
 import {aiEnvironment} from '../_shared/providers.ts';
 import { createClient } from '@supabase/supabase-js';
-import { AIProvider } from '../_shared/providers.ts';
+import {accountProvider,readMeter,sharedPause} from '../_shared/account-ai.ts';
 import { ResearchService } from '../_shared/service.ts';
 import { SupabaseStore } from '../_shared/store.ts';
 import { ofKind,SETTINGS_ID,payloadSchemas } from '../_shared/domain.ts';
@@ -29,7 +29,8 @@ Deno.serve(async(req)=>{
   }
   const {data,error}=await admin.rpc('claim_job');if(error)throw new Error('任务领取失败');const job=data as Job|null;if(!job)return Response.json({ok:true,idle:true});
   let failure:string|null=null;
-  try{const scoped=aiEnvironment(env,job.owner_id);const service=new ResearchService(new SupabaseStore(admin,job.owner_id),new AIProvider(scoped),scoped);
+  try{const scoped=aiEnvironment(env,job.owner_id);if(scoped.AI_SCOPE==='community'&&(await readMeter(admin,job.owner_id)).poolEmpty)throw new Error(sharedPause);
+   const service=new ResearchService(new SupabaseStore(admin,job.owner_id,scoped.AI_SCOPE),accountProvider(admin,scoped),scoped);
    if(job.kind==='research')await service.research(job.idea_id!,job.id);
    else if(job.kind==='relations')await service.relations(job.id,job.idea_id,job.dedupe_key.startsWith('relations:'));
    else if(job.kind==='monitor')await service.monitor(job.idea_id!,job.id);
