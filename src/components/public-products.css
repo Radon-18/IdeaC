@@ -1,0 +1,30 @@
+.idea-detail .public-products-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;width:100%;border-radius:15px;background:var(--field-bg);color:var(--ink);margin:18px 0 4px;text-align:left}
+.public-products-entry>span{flex:1;display:flex;flex-direction:column;gap:4px}.public-products-entry b{font-size:14px;font-weight:600}.public-products-entry small{font-size:12px;color:var(--muted)}.public-products-entry>svg{color:var(--green);flex:none}
+.public-products{max-width:680px;margin:0 auto}.products-back{font-size:13px;margin-bottom:18px;min-height:36px}
+.products-intro{display:flex;gap:13px;align-items:flex-start;margin-bottom:24px}.products-intro>span{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--theme-soft);color:var(--green)}
+.products-intro h3{margin:0 0 6px;font-size:18px;overflow-wrap:anywhere}.products-intro p{font-size:13px;color:var(--muted);line-height:1.7}
+.products-search>label{display:block;font-size:13px;margin-bottom:8px;color:var(--muted)}.products-query{display:flex;align-items:center;gap:9px;border-radius:14px;padding:4px 13px;background:var(--field-bg);color:var(--muted)}
+.products-query input{background:transparent!important;border:0!important;box-shadow:none!important;min-width:0;font-size:16px;padding:10px 0!important;outline:none!important}.products-query:focus-within{outline:2px solid var(--green);outline-offset:2px}.products-query svg{flex:none}
+.products-disclosure{font-size:12px;color:var(--muted);line-height:1.75;margin:10px 0 16px}.products-search>.primary{width:100%;justify-content:center;min-height:46px}
+.products-results{margin-top:30px}.products-results>header{display:flex;justify-content:space-between;align-items:center;gap:12px}.products-results h3{font-size:16px;margin:0}.products-results small{font-size:12px;color:var(--muted)}
+.products-result-query{font-size:12px;color:var(--muted);margin:9px 0 14px;overflow-wrap:anywhere}.product-source{display:flex;gap:12px;padding:21px 0;border-top:1px solid var(--quiet-line)}.product-source>div{min-width:0;flex:1}.product-index{color:var(--green);font-size:12px;font-weight:600;padding-top:4px}
+.product-source a{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;color:var(--ink);text-decoration:none}.product-source a>svg{flex:none;color:var(--green);margin-top:2px}.product-source h4{font-size:16px;margin:0 0 4px;line-height:1.5;overflow-wrap:anywhere}.product-source a:hover h4{text-decoration:underline}.product-domain{overflow-wrap:anywhere}
+.product-similarity{font-size:14px;line-height:1.85;margin:13px 0 8px}.product-similarity b{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:3px}.product-evidence{font-size:12px;color:var(--muted)}.product-evidence summary{cursor:pointer;padding:6px 0;min-height:32px}.product-evidence blockquote{margin:5px 0 0;padding:10px 12px;background:var(--field-bg);border-radius:10px;line-height:1.8;overflow-wrap:anywhere}
+.products-notice{font-size:12px;line-height:1.8;color:var(--muted);margin-top:8px}.public-products .error-text{margin-top:16px;line-height:1.7}
+@media(max-width:700px){.products-intro{margin-bottom:20px}.product-source{gap:10px}}
+
+.modal .product-evidence{border:0;margin:0;padding:0}.modal .product-evidence>summary{color:var(--muted);border:0}
+
+/* Compact detail rows: keep the whole row tappable without large card padding. */
+:root[data-theme] .idea-detail .public-products-entry{min-height:52px;margin:8px 0 4px;padding:8px 12px;gap:10px;border:0;border-radius:12px;line-height:1.3}
+:root[data-theme] .idea-detail .public-products-entry>span{gap:2px;min-width:0}
+:root[data-theme] .idea-detail .public-products-entry b{font-size:14px;line-height:18px}
+:root[data-theme] .idea-detail .public-products-entry small{font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme] .idea-detail .public-products-entry>svg{width:17px;height:17px}
+.public-products .products-back{min-height:44px;margin-bottom:8px}
+.public-products .products-intro{margin-bottom:16px;gap:10px}
+.public-products .products-intro>span{width:32px;height:32px;border-radius:10px}
+.public-products .products-intro>span svg{width:18px;height:18px}
+.public-products .products-intro h3{font-size:16px;margin-bottom:3px}
+.public-products .products-intro p{font-size:12px}
+.public-products .products-disclosure{font-size:11px;line-height:1.7;margin:8px 0 12px}

@@ -1,0 +1,43 @@
+/* Small, consistent controls; status is readable without relying on colour. */
+:root[data-theme] .marker-picker{border:0;margin:8px 0 0;padding:0;min-width:0}
+.marker-picker legend{font-size:13px;font-weight:600;margin-bottom:8px;color:var(--ink)}
+.marker-picker>div{display:flex;gap:5px;flex-wrap:wrap}
+:root[data-theme] .marker-picker button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;flex:1;padding:7px 9px;font-size:12px;white-space:nowrap;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted)}
+:root[data-theme] .marker-picker button[aria-pressed=true]{border-color:color-mix(in srgb,var(--marker-color) 38%,transparent);background:color-mix(in srgb,var(--marker-color) 9%,var(--theme-surface));color:var(--ink)}
+.marker-picker i,.marker-badge i,.node-marker i{display:inline-block;width:7px;height:7px;flex:none;border-radius:50%;background:var(--marker-color);box-shadow:0 0 0 1px #ffffff60}
+.marker-badge{display:inline-flex!important;align-items:center;gap:5px;font-size:11px!important;font-weight:400;white-space:nowrap;color:var(--muted)}
+.idea-title-row>button>.marker-badge{flex:none;overflow:visible}.idea-row-title{flex:1}
+.node-marker{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:9px;line-height:16px;font-weight:400}
+.space-node-label[data-marker=tracking] .node-label-dot{filter:brightness(1.25) drop-shadow(0 0 5px #fff9)}
+.space-node-label[data-marker=paused] .node-label-dot{filter:brightness(.45);opacity:1}
+:root[data-theme] .idea-save-status{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:0 0 12px;padding:0;background:none;border:0;border-radius:0;font-size:11px;color:var(--muted)}
+.idea-save-status>span{min-width:0}.idea-save-status button{flex:none;min-height:44px;font-size:11px;padding:4px 0}
+/* No animated focus shadow / backdrop rasterisation while using the keyboard. */
+:root[data-theme] .modal:has(.idea-detail){background:var(--theme-surface)!important;backdrop-filter:none!important;overflow-anchor:none}
+.modal:has(.idea-detail) input,.modal:has(.idea-detail) textarea{transition:none!important}
+:root[data-theme] .idea-detail>.form-stack>.tag-picker{margin:0;gap:4px}
+.capture-tags{min-width:0}.capture-tags-summary{min-height:36px!important;display:flex;align-items:center;gap:5px;padding:2px 0!important;border:0!important;box-shadow:none!important;background:none!important;color:var(--muted);font-size:12px!important;text-align:left}
+.capture-tags .tag-entry{max-height:110px;overflow:auto}.capture-tags .tag-suggestions{max-height:96px;overflow:auto}
+.minimal-capture-fields{flex:1;min-width:0}
+:root[data-theme] .minimal-capture{align-items:flex-start;padding:8px 8px 5px 14px}
+.minimal-capture>button{margin-top:2px}
+:root[data-theme] .minimal-capture .capture-tags input{min-height:36px;background:transparent;border:0;box-shadow:none}
+:root[data-theme] .minimal-capture:not(:focus-within) .auto-textarea{height:44px!important;overflow:hidden!important}
+.space-composer:not(:focus-within) textarea{max-height:40px!important;overflow:hidden!important}
+:root[data-theme] .filter-row{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:3px;margin-bottom:2px;scrollbar-width:none}
+.filter-row>*{flex:none}.filter-row .filter{min-height:44px;padding:7px 10px;white-space:nowrap;font-size:12px}
+.library-extra-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.library-extra-filters select{max-width:180px;font-size:12px;min-height:40px;padding:6px 10px}
+.library-extra-filters .text-button{font-size:12px;min-height:40px}
+:root[data-theme] .library-title-list .idea-title-row{background:transparent;border-radius:0;box-shadow:none}
+:root[data-theme] .library-title-list .idea-title-row>button{border-radius:12px;background:transparent;transition:background .15s;gap:9px;margin:3px 0;min-height:58px;padding:10px 12px}
+:root[data-theme] .library-title-list .idea-title-row:hover,:root[data-theme] .library-title-list .idea-title-row:active{background:transparent}
+:root[data-theme] .library-title-list .idea-title-row>button:active{background:color-mix(in srgb,var(--green) 7%,transparent)}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .library-title-list .idea-title-row>button:hover{background:color-mix(in srgb,var(--green) 5%,transparent)}}
+.idea-title-row>button:focus:not(:focus-visible){outline:none;box-shadow:none}
+.movable-control>summary,.movable-control>.assistant-orb{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.movable-control>summary:active,.movable-control>.assistant-orb:active{cursor:grabbing}
+.assistant-companion.movable-control{width:48px!important;height:48px}
+.assistant-companion.movable-control .orb-hint{position:fixed;left:16px;right:16px;top:auto;bottom:calc(78px + env(safe-area-inset-bottom));width:auto;max-width:340px}
+.at-home .assistant-companion.movable-control .orb-hint{bottom:calc(215px + env(safe-area-inset-bottom))}
+@media(max-width:380px){:root[data-theme] .marker-picker button{padding:7px 5px;font-size:11px}.marker-picker>div{gap:2px}.filter-row .filter{padding:7px 8px}}

@@ -1,0 +1,3 @@
+# Cloudflare Pages serves this SPA at /auth/callback automatically (no 404.html).
+# Do not add an explicit 200 rewrite: redirects take priority over _headers,
+# which would suppress the callback's no-store and no-referrer protections.

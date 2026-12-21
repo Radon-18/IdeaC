@@ -1,0 +1,10 @@
+:is(.message,.idea-insight) .agent-sources{margin-top:6px;font-size:13px;line-height:1.55;min-width:0}
+:is(.message,.idea-insight) .agent-sources summary{cursor:pointer;color:var(--accent,var(--green));width:fit-content;padding:8px 0}
+:is(.message,.idea-insight) .agent-sources a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit;overflow-wrap:anywhere}
+:is(.message,.idea-insight) .agent-sources a:hover{text-decoration:underline}
+:is(.message,.idea-insight) .agent-sources svg{flex:none;color:var(--accent,var(--green))}
+:is(.message,.idea-insight) .agent-sources small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+.idea-assistant .agent-consent{display:flex;align-items:center;gap:8px;font-size:13px;min-height:44px;cursor:pointer}
+.idea-assistant .agent-consent input{width:17px;height:17px;flex:none}
+.assistant-tools-panel .agent-consent{margin:0 12px}
+.idea-assistant .agent-consent small{display:block;font-size:11px;color:var(--muted);line-height:1.5}

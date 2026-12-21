@@ -1,0 +1,76 @@
+import {test,expect} from '@playwright/test';
+
+test.beforeEach(async({page})=>{
+ await page.route('https://**/*',route=>route.abort());
+});
+test('minimal capture, detail and status fit without stacked helper lines',async({page})=>{
+ await page.goto('/');
+ const capture=page.getByLabel('快速记录');
+ await expect(capture).toBeVisible();
+ await expect(page.locator('.minimal-heading')).not.toContainText('随时记');
+ expect((await page.locator('.minimal-capture').boundingBox())!.height).toBeLessThan(75);
+ await capture.fill('试做城市步行地图');
+ await page.getByRole('button',{name:'收下这个想法'}).click();
+ const dialog=page.getByRole('dialog',{name:'想法详情'});
+ await expect(dialog).toBeVisible();
+ const title=dialog.getByLabel('想法标题',{exact:true}),body=dialog.getByLabel('想法正文',{exact:true});
+ await expect(title).toHaveValue('试做城市步行地图');
+ await expect(dialog).not.toContainText(/原文由你掌握|把补充的文字|填写后自动保存|可以选多个/);
+ const titleSize=await title.evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+ expect(titleSize).toBeGreaterThan(await body.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)));
+ await dialog.evaluate(async el=>{await Promise.allSettled(el.getAnimations().map(a=>a.finished));});
+ const before=(await body.boundingBox())!.y;
+ await body.fill('先做一条河边的路线');
+ await expect(dialog.getByRole('button',{name:'立即保存'})).toBeVisible();
+ expect(Math.abs((await body.boundingBox())!.y-before)).toBeLessThan(2);
+ await page.getByRole('button',{name:'关闭详情'}).click();
+ await expect(page.getByRole('button',{name:'试做城市步行地图'})).toBeVisible();
+});
+test('settings and briefs use a single heading and compact rows, retain signup and notification actions',async({page})=>{
+ await page.goto('/?view=settings');
+ await expect(page.locator('.settings-group')).toHaveCount(5);
+ await expect(page.getByRole('heading',{name:'设置',exact:true})).toBeVisible();
+ await expect(page.locator('.page-heading')).not.toContainText(/YOUR SPACE|按你的习惯/);
+ const height=(await page.locator('.settings-group summary').first().boundingBox())!.height;
+ expect(height).toBeGreaterThanOrEqual(44);expect(height).toBeLessThan(74);
+ await page.getByLabel('账号与同步',{exact:true}).click();
+ await expect(page.getByRole('button',{name:'注册账号'})).toBeVisible();
+ await page.getByLabel('AI 与偏好',{exact:true}).click();
+ await expect(page.getByLabel('你擅长什么、愿意投入多少时间和预算？')).toBeVisible();
+ await expect(page.getByRole('button',{name:'查看 API 余额',exact:true})).toHaveCount(0);
+ await page.goto('/?view=briefs');
+ await expect(page.getByRole('heading',{name:'每日简报',exact:true})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:'登录后开启通知'})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'保存时间'})).toHaveCount(0);
+ await page.getByRole('button',{name:'登录后开启通知'}).click();
+ await expect(page.getByRole('button',{name:'密码登录'})).toBeVisible();
+});
+test('the map leaves the canvas clear when no hints are available',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('快速记录').fill('可携带的花园');
+ await page.getByRole('button',{name:'收下这个想法'}).click();
+ await page.getByRole('button',{name:'关闭详情'}).click();
+ await page.getByRole('button',{name:'更多功能'}).click();
+ await page.getByRole('button',{name:'切换到星图'}).click();
+ await expect(page.locator('.space-viewport')).toBeVisible();
+ await expect(page.locator('.space-node-label')).toHaveCount(1);
+ await expect(page.getByRole('region',{name:'灵感提示'})).toHaveCount(0);
+ expect(await page.evaluate(()=>window.dispatchEvent(new Event('ideac:dismiss',{cancelable:true})))).toBe(true);
+ expect((await page.locator('.space-composer').boundingBox())!.height).toBeLessThan(75);
+ await expect(page.locator('#space-instructions')).toBeAttached();
+ await expect(page.getByRole('button',{name:'添加标签（选填）'})).toBeVisible();
+});
+test('empty research view keeps the connection state and skips developer setup instructions',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'更多功能'}).click();
+ await page.getByRole('button',{name:'研究任务',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'AI 研究室'})).toBeVisible();
+ await expect(page.getByText('AI 服务尚未连接',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('发送问题')).toBeDisabled();
+ await expect(page.getByText('暂无研究任务')).toBeVisible();
+ await expect(page.locator('.conversation-list')).toHaveCount(0);
+ await expect(page.locator('.lab-layout')).not.toContainText(/云端 worker|从一个好问题开始/);
+ await expect(page.locator('.page-main')).not.toContainText(/pnpm start|\.env\.server/);
+ await page.getByRole('button',{name:'登录账号',exact:true}).click();
+ await expect(page.getByRole('button',{name:'密码登录'})).toBeVisible();
+});

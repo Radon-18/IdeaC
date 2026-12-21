@@ -1,0 +1,19 @@
+import {test,expect,type Page} from '@playwright/test';
+async function create(page:Page){await page.goto('/');await page.getByLabel('快速记录').fill('出行备忘');await page.getByRole('button',{name:'收下这个想法'}).click();await expect(page.getByRole('dialog',{name:'想法详情'})).toBeVisible();await page.getByRole('button',{name:'关闭详情',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0);if(await page.getByRole('button',{name:'收起灵感提示'}).isVisible())await page.getByRole('button',{name:'收起灵感提示'}).click();await expect(page.locator('[data-renderer="webgl"]')).toBeVisible();}
+test('quality can switch back and forth without losing WebGL or real nodes',async({page})=>{
+ await create(page);for(let i=0;i<4;i++){await page.getByRole('button',{name:'切换轻盈渲染'}).click();await page.waitForTimeout(350);await expect(page.locator('[data-renderer="webgl"]')).toBeVisible();await expect(page.getByRole('button',{name:'出行备忘',exact:true})).toBeVisible();}
+});
+test('dragging a node does not open actions, and closing its assistant leaves no stacked selection',async({page})=>{
+ await create(page);const label=page.getByRole('button',{name:'出行备忘',exact:true});const box=(await label.boundingBox())!;
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+35,box.y+box.height/2+20,{steps:6});await page.mouse.up();
+ await expect(page.getByRole('complementary',{name:'已选想法'})).toHaveCount(0);
+ await label.click();await page.getByRole('button',{name:'AI 分析',exact:true}).click();await expect(page.getByRole('dialog',{name:'想法助手'})).toBeVisible();await page.mouse.click(10,20);await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.getByRole('complementary',{name:'已选想法'})).toHaveCount(0);
+});
+test('notebook pages, formatting, photo and appearance persist after reload',async({page},testInfo)=>{
+ await create(page);await page.getByRole('button',{name:'出行备忘',exact:true}).click();await page.getByRole('button',{name:'查看与编辑'}).click();
+ await page.getByRole('button',{name:'新增一页'}).click();await page.getByLabel('页面标题').fill('行程细节');await page.getByLabel('段落内容').fill('明天先去海边');await page.getByLabel('文字格式工具').click();await page.getByLabel('段落格式').selectOption('heading');await page.getByLabel('文字大小').selectOption('22');
+ await page.getByLabel('插入图片',{exact:true}).setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5ioAAAAASUVORK5CYII=','base64')});await expect(page.getByAltText('想法图片')).toBeVisible();
+ await page.getByRole('button',{name:'新增一页'}).click();await page.getByLabel('页面标题').fill('购物清单');await page.getByLabel('段落内容').fill('水和纸巾');await page.getByRole('navigation',{name:'笔记页面'}).getByRole('button',{name:'行程细节',exact:true}).click();
+ await page.getByLabel('星图外观',{exact:true}).click();await page.getByLabel('节点形状').selectOption('circle');await page.getByLabel('节点颜色').fill('#83bddd');await page.getByRole('button',{name:'保存修改'}).click();await page.reload();await page.getByRole('button',{name:'出行备忘',exact:true}).click();await page.getByRole('button',{name:'查看与编辑'}).click();
+ await expect(page.getByLabel('页面标题')).toHaveValue('行程细节');await expect(page.getByLabel('段落内容')).toHaveValue('明天先去海边');await expect(page.getByLabel('段落格式')).toHaveValue('heading');await expect(page.getByLabel('文字大小')).toHaveValue('22');await expect(page.getByAltText('想法图片')).toBeVisible();await expect(page.getByLabel('节点形状')).toHaveValue('circle');await expect(page.getByRole('navigation',{name:'笔记页面'}).getByRole('button',{name:'购物清单',exact:true})).toBeVisible();await expect(page.getByText('这条想法已有新版本，你的草稿仍然保留。')).toHaveCount(0);await page.getByLabel('页面标题').scrollIntoViewIfNeeded();await page.screenshot({path:`.cache/ui-review-20261024/notes-${testInfo.project.name}.png`});
+});

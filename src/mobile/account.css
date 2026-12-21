@@ -1,0 +1,24 @@
+.account-card .account-access{max-width:440px;margin:0 auto}
+.account-card .auth-intro{font-size:14px;line-height:1.8;margin:0 0 22px;color:var(--muted)}
+.auth-tabs{display:flex;padding:4px;gap:4px;border-radius:14px;background:var(--theme-soft);margin:0 0 22px}
+.auth-tabs button.secondary{flex:1;border:0;box-shadow:none;background:transparent;min-height:42px;padding:10px;color:var(--muted)}
+.auth-tabs button[aria-pressed=true]{background:var(--theme-surface);color:var(--green);box-shadow:0 2px 8px #00000008}
+.registration-finish{display:grid;justify-items:center;align-items:safe center;box-sizing:border-box;height:100dvh;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+.registration-finish .auth-form{width:100%;box-sizing:border-box;padding:clamp(18px,5vw,32px)}
+.registration-finish h1{font-size:21px;margin:0}
+.auth-form{display:flex;flex-direction:column;gap:16px;max-width:440px}
+.auth-form>p{font-size:13px;line-height:1.7;margin:0;color:var(--muted)}
+.auth-form label,.auth-field>label{display:block;margin:0 0 7px;font-size:13px;color:var(--ink)}
+.auth-form input{width:100%;margin-top:7px;min-height:48px;border-radius:12px;padding:12px 14px;font-size:16px;box-sizing:border-box}
+.auth-field>label{margin:0}.password-input{position:relative}.password-input input{padding-right:50px}
+.password-input button{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:44px;height:44px;color:var(--muted);border-radius:10px}
+.auth-form>.primary{width:100%;min-height:46px;justify-content:center;border-radius:12px;margin-top:2px}
+.auth-form>.text-button{font-size:13px;line-height:1.6;justify-content:center;padding:4px 0;white-space:normal}
+.auth-form>small{font-size:12px;color:var(--muted);margin-top:-9px}
+.auth-form .error-text{color:#a63b44}.auth-form .auth-success{display:flex;gap:8px;align-items:center;color:var(--green)}
+.password-settings{padding:16px 0;margin:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.password-settings>summary,.login-help>summary{cursor:pointer;color:var(--green);font-size:14px;min-height:24px}
+.password-settings .auth-form{margin-top:20px}.login-help{margin-top:24px}.login-help .muted{font-size:12px;line-height:1.8}
+.brief-sync-status{font-size:13px;color:var(--green);margin:16px 0;padding:12px 14px;border-radius:12px;background:var(--theme-soft)}
+.brief-sync-status small{display:block;font-size:12px;color:var(--muted);margin-top:5px;line-height:1.7}
+@media(min-width:961px){.settings-grid{align-items:start}.account-card{height:100%}}

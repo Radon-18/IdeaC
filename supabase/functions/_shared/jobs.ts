@@ -1,0 +1,5 @@
+export function dayInShanghai(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
+export async function stableId(value:string){const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));hash[6]=(hash[6]&15)|64;hash[8]=(hash[8]&63)|128;const hex=[...hash].slice(0,16).map(n=>n.toString(16).padStart(2,'0')).join('');return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20,32)}`;}
+export async function monitorFingerprint(sources:{url:string;snippet:string}[]){return stableId(sources.map(s=>`${s.url}|${s.snippet}`).sort().join('\n'));}
+export function shouldAlert(significant:boolean,evidenceIds:string[],previousFingerprint:string,currentFingerprint:string){return significant&&evidenceIds.length>0&&!!previousFingerprint&&previousFingerprint!==currentFingerprint;}
+export type Job={id:string;owner_id:string;kind:'research'|'relations'|'monitor'|'brief';idea_id:string|null;dedupe_key:string;lease_token:string;attempts:number};

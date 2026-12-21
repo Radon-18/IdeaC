@@ -1,0 +1,35 @@
+/* Connections use screen-pixel widths, so zooming never makes them hairlines. */
+.boot>svg{width:72px;height:72px;flex-shrink:0}.boot>p{letter-spacing:.08em}
+.space-side-tools{display:block!important;border:0!important;box-shadow:0 4px 20px #23354b0a!important;padding:3px!important}
+.space-side-tools>summary{display:grid;place-items:center;list-style:none;width:40px;height:40px;cursor:pointer;border-radius:50%;color:var(--green)}
+.space-side-tools>summary::-webkit-details-marker,.space-relation-key>summary::-webkit-details-marker{display:none}
+.space-side-tools[open]>summary{background:var(--theme-soft)}
+.space-tool-buttons{display:flex;flex-direction:column;gap:3px;padding-top:5px}.space-tool-buttons>span{height:1px;background:var(--line);margin:3px 8px}
+.space-relation-key>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;min-height:32px;font-size:12px;color:var(--ink)}
+.space-relation-key>summary small{margin-left:auto;color:var(--muted);font-size:11px}.space-relation-key>summary>svg{width:15px;height:15px}
+.space-relation-key[open]>summary>svg:last-child{transform:rotate(180deg)}
+.space-relation-options{padding-top:8px}.space-relation-options>header{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin:10px 3px 2px}
+.space-relation-options>header button{background:transparent;color:var(--green);font-size:11px}.space-relation-options .checkbox-label{font-size:13px}
+.space-connections{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.space-connections path{fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;opacity:.46;vector-effect:non-scaling-stroke}
+.space-connections path.is-muted{opacity:.1;stroke-width:1}
+.space-viewport,.space-labels,.space-node-label{touch-action:none}
+.space-viewport:not(.node-drag-mode) .space-webgl,.space-viewport:not(.node-drag-mode) .space-node-label{cursor:grab}
+.space-viewport.is-navigating .space-webgl,.space-viewport.is-navigating .space-node-label{cursor:grabbing}
+.space-relation-key{margin:0 0 10px;padding:8px 12px;border-radius:18px;background:color-mix(in srgb,var(--theme-surface) 92%,transparent);box-shadow:0 3px 18px #23354b08}
+.space-relation-key>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px;color:var(--muted);font-size:11px;min-height:22px}
+.space-relation-key>header b{font-weight:550;color:var(--ink)}
+.space-relation-key>header button{color:var(--green);font-size:11px;padding:2px 5px;min-height:24px;border-radius:6px;background:transparent}
+.space-relation-key [role=group]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.space-relation-key [role=group]>button{display:flex;justify-content:center;align-items:center;gap:7px;min-width:0;min-height:40px;padding:4px;border-radius:10px;background:transparent;color:var(--ink);font-size:12px;white-space:nowrap;border:1px solid transparent}
+.space-relation-key [role=group]>button[aria-pressed=true]{background:color-mix(in srgb,var(--edge-color) 12%,var(--theme-surface));border-color:color-mix(in srgb,var(--edge-color) 50%,transparent)}
+.space-relation-key svg{width:23px;height:12px;flex-shrink:0;overflow:visible}
+.space-relation-key line{stroke-width:3;stroke-linecap:round}
+.space-side-tools .space-mode-toggle{height:52px;gap:2px;display:flex;flex-direction:column;font-size:9px;border-radius:16px}
+.space-mode-toggle span{line-height:1.2;white-space:nowrap}
+.space-caption #space-instructions{display:block;white-space:normal;text-align:center;color:var(--muted)}
+.relation-editor .relation-pair{font-size:14px;color:var(--ink);line-height:1.6;margin:0;overflow-wrap:anywhere}
+.relation-editor .relation-type-indicator{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:13px}
+.relation-type-indicator i{width:24px;height:3px;border-radius:4px;background:var(--edge-color)}
+@media(max-width:700px){.space-relation-key{padding:5px 7px;margin-bottom:8px;border-radius:16px}.space-relation-key [role=group]>button{font-size:11px;gap:4px;min-height:40px}.space-relation-key svg{width:17px}.has-selection .space-relation-key{display:none}.space-side-tools .space-mode-toggle{height:48px}.space-caption{padding-top:6px}}
+@media(max-height:540px) and (orientation:landscape){.space-relation-key{padding:4px 6px}.space-relation-key>header{display:none}.space-relation-key [role=group]>button{font-size:10px;gap:3px;min-height:32px}.space-relation-key svg{width:12px}}

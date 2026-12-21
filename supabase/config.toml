@@ -1,0 +1,31 @@
+project_id = "idealab"
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://127.0.0.1:5173"]
+enable_signup = false
+
+[functions.api]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.worker]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.briefs]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.brief-worker]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.creative-research]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.creative-research-worker]
+verify_jwt = false
+import_map = "./functions/deno.json"

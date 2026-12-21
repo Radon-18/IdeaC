@@ -1,0 +1,46 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFileSync} from 'node:fs';
+import {test,expect} from 'vitest';
+const owner='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002',idea='00000000-0000-4000-8000-000000000003';
+test('automatic queue is owner-scoped, nonblocking, coalesces edits and checkpoints budget before paid work',async()=>{
+ const db=new PGlite();try{
+ await db.exec(`create role authenticated;create role anon;create role service_role bypassrls;create schema auth;create function auth.uid() returns uuid language sql as $$select (current_setting('request.jwt.claims',true)::jsonb->>'sub')::uuid$$;create function auth.role() returns text language sql as $$select current_setting('request.jwt.claims',true)::jsonb->>'role'$$;grant usage on schema auth to authenticated,anon,service_role;`);
+ for(const path of ['202610170001_core.sql','202610170002_jobs.sql','202612020004_creative_research.sql'])await db.exec(readFileSync('supabase/migrations/'+path,'utf8'));
+ await db.query(`insert into records(owner_id,id,kind,payload,version) values($1,$2,'settings','{"researchConsent":true,"dailyCalls":10}',1)`,[owner,'00000000-0000-4000-8000-000000000010']);
+ await db.query(`insert into records(owner_id,id,kind,payload,version) values($1,$2,'idea','{"title":"团队 App","body":"任务提醒","notes":[]}',1)`,[owner,idea]);
+ expect((await db.query('select count(*)::int n from creative_research_jobs')).rows).toEqual([{n:0}]);
+ await db.query(`update records set payload=payload||'{"creativeAutoResearch":true}'::jsonb where owner_id=$1 and kind='settings'`,[owner]);
+ await db.query(`update records set payload=payload||'{"title":"团队提醒 App"}'::jsonb where id=$1`,[idea]);
+ expect((await db.query('select count(*)::int n from creative_research_jobs')).rows).toEqual([{n:1}]);
+ await db.query(`update records set payload=payload||'{"body":"离线也能按时提醒团队未完成任务","tags":["工作"]}'::jsonb where id=$1`,[idea]);
+ expect((await db.query('select count(*)::int n from creative_research_jobs')).rows).toEqual([{n:1}]);
+ await db.query(`update records set payload=payload||'{"tags":["生活"]}'::jsonb where id=$1`,[idea]);
+ await db.exec(`update creative_research_jobs set run_after=now()-interval '1 minute'`);
+ await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:owner,role:'service_role'})]);
+ await db.exec('set role service_role');
+ const claimed=(await db.query<{id:string;lease_token:string}>('select * from claim_creative_research()')).rows[0];expect(claimed.id).toBeTruthy();
+ expect((await db.query('select * from claim_creative_research()')).rows).toHaveLength(0);
+ const args=[claimed.id,claimed.lease_token,'plan','ai'];
+ expect((await db.query<{begin_creative_step:unknown}>('select begin_creative_step($1,$2,$3,$4)',args)).rows[0].begin_creative_step).toMatchObject({run:true});
+ expect((await db.query<{begin_creative_step:unknown}>('select begin_creative_step($1,$2,$3,$4)',args)).rows[0].begin_creative_step).toMatchObject({run:false,uncertain:true});
+ await db.exec('reset role');
+ await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:other,role:'authenticated'})]);await db.exec('set role authenticated');
+ expect((await db.query('select * from creative_research_jobs')).rows).toHaveLength(0);
+ await expect(db.query('select cancel_creative_research($1)',[claimed.id])).rejects.toThrow();
+ await expect(db.query("select begin_creative_step($1,$2,'web:0','web')",[claimed.id,claimed.lease_token])).rejects.toThrow();
+ await db.exec('reset role');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:owner,role:'authenticated'})]);await db.exec('set role authenticated');
+ await db.query('select cancel_creative_research($1)',[claimed.id]);
+ await db.exec('reset role');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({role:'service_role'})]);await db.exec('set role service_role');
+ await expect(db.query('select commit_creative_step($1,$2,$3,$4,$5)',[claimed.id,claimed.lease_token,'plan','{}','{}'])).rejects.toThrow();
+ await db.exec('reset role');
+ await db.query(`update records set payload=payload-'creativeAutoResearch' where owner_id=$1 and kind='settings'`,[owner]);
+ await db.exec("update creative_research_jobs set created_at=now()-interval '2 minutes'");
+ await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:owner,role:'authenticated'})]);
+ await db.exec('set role authenticated');
+ const manual=await db.query("select enqueue_creative_research($1,'light','manual:example') id",[idea]);
+ expect(manual.rows[0]).toHaveProperty('id');
+ await db.exec('reset role');
+ await db.query(`delete from records where id=$1 and owner_id=$2`,[idea,owner]);
+ expect((await db.query('select count(*)::int n from creative_research_jobs')).rows).toEqual([{n:0}]);
+ }finally{await db.close();}
+},30000);

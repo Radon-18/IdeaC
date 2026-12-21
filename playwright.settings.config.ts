@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'tests/e2e',testMatch:['settings-themes.spec.ts','daily-brief.spec.ts','cloud-access.spec.ts'],outputDir:'test-results/settings-themes',workers:2,use:{baseURL:process.env.IDEAC_PREVIEW_URL??'http://127.0.0.1:5186',serviceWorkers:'block',trace:'retain-on-failure',launchOptions:{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}},projects:[{name:'phone',use:{...devices['Pixel 7']}},{name:'ipad',use:{...devices['iPad Pro 11'],defaultBrowserType:'chromium'}}]});

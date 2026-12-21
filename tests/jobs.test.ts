@@ -1,0 +1,21 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { beforeAll,afterAll,expect,test } from 'vitest';
+import { shouldAlert,dayInShanghai,stableId,monitorFingerprint } from '../supabase/functions/_shared/jobs';
+let db:PGlite;const owner='00000000-0000-4000-8000-000000000001';
+beforeAll(async()=>{db=new PGlite();await db.exec(`create role authenticated;create role anon;create role service_role bypassrls;create schema auth;create function auth.uid() returns uuid language sql as $$select (current_setting('request.jwt.claims',true)::jsonb->>'sub')::uuid$$;create function auth.role() returns text language sql as $$select current_setting('request.jwt.claims',true)::jsonb->>'role'$$;grant usage on schema auth to authenticated,anon,service_role;`);await db.exec(readFileSync('supabase/migrations/202610170001_core.sql','utf8'));await db.exec(readFileSync('supabase/migrations/202610170002_jobs.sql','utf8'));await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:owner,role:'authenticated'})]);await db.exec('set role authenticated');},30000);
+afterAll(async()=>{await db?.close();});
+test('duplicate enqueue is idempotent; only worker can claim; expired leases cannot complete newer run',async()=>{
+ const a=await db.query<{id:string}>("select public.enqueue_job('relations',null,'unique') as id");const b=await db.query<{id:string}>("select public.enqueue_job('relations',null,'unique') as id");expect(a.rows[0].id).toBe(b.rows[0].id);
+ await expect(db.query('select public.claim_job()')).rejects.toThrow();await db.exec('reset role;set role service_role');
+ const job=(await db.query<{job:{id:string;lease_token:string}}>('select public.claim_job() as job')).rows[0].job;
+ expect((await db.query<{job:unknown}>('select public.claim_job() as job')).rows[0].job).toBe(null);
+ await db.query("update public.jobs set lease_until=now()-interval '1 minute' where id=$1",[job.id]);
+ const second=(await db.query<{job:{id:string;lease_token:string}}>('select public.claim_job() as job')).rows[0].job;
+ expect(second.lease_token).not.toBe(job.lease_token);
+ expect((await db.query<{ok:boolean}>('select public.finish_job($1,$2,null) as ok',[job.id,job.lease_token])).rows[0].ok).toBe(false);
+ expect((await db.query<{ok:boolean}>('select public.finish_job($1,$2,null) as ok',[second.id,second.lease_token])).rows[0].ok).toBe(true);
+});
+test('atomic daily budget refuses calls above limit',async()=>{await db.exec('reset role;set role service_role');expect((await db.query<{ok:boolean}>('select public.reserve_call($1,2) as ok',[owner])).rows[0].ok).toBe(true);expect((await db.query<{ok:boolean}>('select public.reserve_call($1,2) as ok',[owner])).rows[0].ok).toBe(true);expect((await db.query<{ok:boolean}>('select public.reserve_call($1,2) as ok',[owner])).rows[0].ok).toBe(false);});
+test('notifications require changed evidence and a prior baseline',()=>{expect(shouldAlert(true,[], 'a','b')).toBe(false);expect(shouldAlert(true,['s1'],'','b')).toBe(false);expect(shouldAlert(true,['s1'],'same','same')).toBe(false);expect(shouldAlert(false,['s1'],'a','b')).toBe(false);expect(shouldAlert(true,['s1'],'a','b')).toBe(true);});
+test('Shanghai day and stable output IDs prevent duplicate daily artifacts',async()=>{expect(dayInShanghai(new Date('2026-10-16T20:00:00Z'))).toBe('2026-10-17');expect(await stableId('daily:2026-10-17')).toBe(await stableId('daily:2026-10-17'));expect(await stableId('a')).not.toBe(await stableId('b'));expect(await monitorFingerprint([{url:'https://example.com',snippet:'old'}])).not.toBe(await monitorFingerprint([{url:'https://example.com',snippet:'new'}]));});
